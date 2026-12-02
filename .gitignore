@@ -222,5 +222,8 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
+# Qdrant
+qdrant_storage/
+
 # Output of scripts/ask_questions.py
 test_output/
