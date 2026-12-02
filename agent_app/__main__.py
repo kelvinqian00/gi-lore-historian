@@ -2,6 +2,7 @@
 
     uv run python -m agent_app                 # http://127.0.0.1:8000
     uv run python -m agent_app --port 9000
+    uv run python -m agent_app --no-metadata-tool   # semantic search only
 """
 
 import argparse
@@ -17,7 +18,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--host", default="127.0.0.1", help="interface to bind (default: 127.0.0.1)")
     parser.add_argument("--port", type=int, default=8000, help="port to serve on (default: 8000)")
     parser.add_argument("--reload", action="store_true", help="auto-reload on code changes (dev)")
+    parser.add_argument(
+        "--metadata-tool",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="give the agent the era/nation metadata search tool (default: on; --no-metadata-tool to disable)",
+    )
     args = parser.parse_args(argv)
+
+    # The app is imported by uvicorn (possibly in a reload subprocess), so pass the setting by env var.
+    from .api import METADATA_TOOL_ENV_VAR
+
+    os.environ[METADATA_TOOL_ENV_VAR] = "1" if args.metadata_tool else "0"
 
     # Load OPENAI_API_KEY from the repo-root .env before anything imports the OpenAI client.
     load_dotenv(Path(__file__).resolve().parent.parent / ".env")

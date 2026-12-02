@@ -15,15 +15,18 @@ from .tools import (
 )
 
 
-def build_agent(corpus_path: Path, k: int = 3) -> Runnable:
+def build_agent(corpus_path: Path, k: int = 3, use_metadata_tool: bool = True) -> Runnable:
     """Index the corpus, wrap it in search tools, and compile the agent graph.
 
-    Adds an optional Tavily web search tool when `TAVILY_API_KEY` is set.
+    The metadata search tool is included only when `use_metadata_tool` is True. Adds an
+    optional Tavily web search tool when `TAVILY_API_KEY` is set.
     """
     retriever = build_retriever(corpus_path, k=k)
     search_tool = make_semantic_search_tool(retriever)
-    keyword_tool = make_metadata_search_tool(retriever)
-    tools = [search_tool, keyword_tool]
+    tools = [search_tool]
+    if use_metadata_tool:
+        keyword_tool = make_metadata_search_tool(retriever)
+        tools.append(keyword_tool)
     web_search = build_web_search_tool()  # None unless TAVILY_API_KEY is set
     if web_search is not None:
         tools.append(web_search)

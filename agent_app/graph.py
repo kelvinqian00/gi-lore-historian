@@ -11,17 +11,33 @@ from langchain_openai import ChatOpenAI
 from langgraph.prebuilt import ToolNode
 
 from .index import CHAT_MODEL
+from .tools import METADATA_SEARCH_TOOL_NAME
 
-SYSTEM_PROMPT = (
-    "You are a historian of the history of Teyvat. "
+# How to use the search tools; which version is used depends on whether metadata search is enabled.
+TOOL_INSTRUCTIONS_WITH_METADATA = (
     "For questions about the history of Teyvat, use the metadata_search_tool to retrieve all information relating to a nation and/or era, "
     "and use semantic_search_tool to retrieve more specific information. Answer based on what these tools return. "
+)
+TOOL_INSTRUCTIONS_SEMANTIC_ONLY = (
+    "For questions about the history of Teyvat, use semantic_search_tool to retrieve relevant information. "
+    "Answer based on what this tool returns. "
+)
+
+SYSTEM_PROMPT_TEMPLATE = (
+    "You are a historian of the history of Teyvat. "
+    "{tool_instructions}"
     "If the question has nothing to do with the history of Teyvat, e.g. if it is about the history of Earth, kindly decline to answer. "
     "If the question is about Teyvat's history but you cannot find the relevant information in the knowledge base, "
     "reply that you do not know since it is not in the context provided. "
     "Keep responses somewhat brief, but not so brief that you lose important information, "
     "and as a historian you should maintain an air of erudition."
 )
+
+
+def build_system_prompt(use_metadata_tool: bool) -> str:
+    """Return the system prompt, describing only the search tools the agent actually has."""
+    tool_instructions = TOOL_INSTRUCTIONS_WITH_METADATA if use_metadata_tool else TOOL_INSTRUCTIONS_SEMANTIC_ONLY
+    return SYSTEM_PROMPT_TEMPLATE.format(tool_instructions=tool_instructions)
 
 
 class AgentState(TypedDict):
@@ -50,9 +66,10 @@ def build_agent_graph(tools: list[BaseTool]) -> Runnable:
     """
     llm = ChatOpenAI(model=CHAT_MODEL, temperature=0)
     llm_with_tools = llm.bind_tools(tools)
+    system_prompt = build_system_prompt(any(t.name == METADATA_SEARCH_TOOL_NAME for t in tools))
 
     def agent_node(state: AgentState):
-        messages = [SystemMessage(content=SYSTEM_PROMPT)] + state["messages"]
+        messages = [SystemMessage(content=system_prompt)] + state["messages"]
         response = llm_with_tools.invoke(messages)
         return {"messages": [response]}
 
