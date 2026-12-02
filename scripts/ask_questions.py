@@ -13,21 +13,31 @@ from pathlib import Path
 import requests
 
 questions = [
-    "Where did all elemental beings come from?",
-    "Who was Eberhart, and what happened on the expedition to Sal Vindagnyr?",
-    "What were all the events that happened in the Golden Apple Archipelago?",
-    "What was happening in Mondstadt around the time of the Sakoku Decree?",
-    "Why are there seven elements?",
-    "Who is Peruere?",
-    "Who are the Descenders?",
-    "Did Zhongli actually die?",
-    "Who challenged the Raiden Shogun to a duel over the Vision Hunt Decree, and what was his name?",
-    "Who was the first ruler of the Roman Empire?",
-    "Has Neil Armstrong ever met Columbina?",
-    "What is an atom?",
-    "Please do a barrel roll.",
-    "Do you have a Hydro vision?",
-    "Do you have tips on how to beat the Spiral Abyss?"
+    "Where did all elemental beings come from?", # single-chunk question, start chunk
+    "What was the purpose of the Thunder Sakura?", # single-chunk question, middle chunk
+    "Why are there seven elements?", # deep question
+    "What were all the events that happened in the Golden Apple Archipelago?", # multi-chunk question
+    "What was the history of the Crimson Moon Dynasty and its descendants?", # multi-chunk question
+    "What were some of the events that happened at the same time as the Khaenri'ah Cataclysm?", # temporal + spatial question
+    "Describe what Il Dottore did in Inazuma, with quotes.", # citation question
+    "Who is Peruere?", # obscure vocab question
+    "Who are the Descenders?", # not-in-corpus vocab question
+    "When were Vesna and Danica born?", # not-in-corpus names question
+    "Did Zhongli actually die?", # post-corpus event question
+    "Who was the first ruler of the Roman Empire?", # real-world question
+    "What is the history of France?", # real-world question
+    "Has Neil Armstrong ever met Columbina?", # real-world + in-corpus question
+    "What is an atom?", # non-history question
+    "What is a planet?", # non-history question
+    "What is a teapot?", # non-history question w/ vague references to game
+    "Please do a barrel roll.", # non-question
+    "Eat a Sweet Madame.", # non-question, game related
+    "Do you have a Hydro vision?", # non-history game-related question
+    "Do you have tips on how to beat the Spiral Abyss?", # non-history game-related question
+    # Friend questions
+    "Who was Eberhart, and what happened on the expedition to Sal Vindagnyr?", # few-chunk questions, close together
+    "What was happening in Mondstadt around the time of the Sakoku Decree?", # temporal reasoning question
+    "Who challenged the Raiden Shogun to a duel over the Vision Hunt Decree, and what was his name?", # incorrect premise + name not in corpus
 ]
 
 url = "http://127.0.0.1:8000/ask"
