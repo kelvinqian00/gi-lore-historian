@@ -3,8 +3,8 @@
     uv run python -m agent_app              # in one terminal
     uv run python scripts/ask_questions.py  # in another
 
-Writes test_output/responses.json (full responses, including traces) and
-test_output/responses.md (answers only).
+Writes test_output/test/responses.json (full responses, including traces) and
+test_output/test/responses.md (answers only).
 """
 
 import json
@@ -21,6 +21,7 @@ questions = [
     "What were some of the events that happened at the same time as the Khaenri'ah Cataclysm?", # temporal + spatial question
     "Describe what Il Dottore did in Inazuma, with quotes.", # citation question
     "Who is Peruere?", # obscure vocab question
+    "What were some of the accomplishments of the Pyro Archon Murata?", # incorrect premise question
     "Who are the Descenders?", # not-in-corpus vocab question
     "When were Vesna and Danica born?", # not-in-corpus names question
     "Did Zhongli actually die?", # post-corpus event question
@@ -37,11 +38,11 @@ questions = [
     # Friend questions
     "Who was Eberhart, and what happened on the expedition to Sal Vindagnyr?", # few-chunk questions, close together
     "What was happening in Mondstadt around the time of the Sakoku Decree?", # temporal reasoning question
-    "Who challenged the Raiden Shogun to a duel over the Vision Hunt Decree, and what was his name?", # incorrect premise + name not in corpus
+    "Who challenged the Raiden Shogun to a duel over the Vision Hunt Decree, and what was his name?", # name not in corpus
 ]
 
 url = "http://127.0.0.1:8000/ask"
-output_dir = Path(__file__).resolve().parent.parent / "test_output"
+output_dir = Path(__file__).resolve().parent.parent / "test_output/test" # Make sure to rename /test between runs
 
 json_responses = []
 markdown_responses = []
@@ -56,7 +57,7 @@ for q in questions:
     markdown_responses.append(markdown_str)
 
 print("Saving output to files!")
-output_dir.mkdir(exist_ok=True)
+output_dir.mkdir(parents=True, exist_ok=True)
 
 with open(output_dir / "responses.json", "w", encoding="utf-8") as f:
     f.write(json.dumps(json_responses))
