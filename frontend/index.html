@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Genshin Impact Lore Historian</title>
+  <style>
+    :root { color-scheme: light dark; }
+    h1, h2, h3, h4, h5, h6 { font-family: 'HYWenHei', sans-serif; color: #7b2020; }
+    body {
+      font-family: 'Noto Serif', serif;
+      max-width: 640px;
+      margin: 2rem auto;
+      line-height: 1.5;
+      background-image: url("static/background");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+    }
+    .main {
+      background: #dbc19a;
+      border: 2px solid #7b2020;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      padding: 1em;
+      min-height: 100dvh;
+      box-sizing: border-box
+    }
+    textarea {
+      width: 100%;
+      background-color: #d3c7c7;
+      box-sizing: border-box;
+      padding: .6rem;
+      font: inherit;
+    }
+    textarea:focus {
+      border-color: #7b2020;
+      outline-color: 3px solid #7b2020;
+    }
+    .span-div {
+      display: flex;
+      width: 100%;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .span-div > * {
+      flex: 1;
+      text-align: center;
+    }
+    button {
+      font-family: 'HYWenHei', sans-serif;
+      background-color: #a67979;
+      border: 2px double #7a1f1f;
+      margin-top: .5rem;
+      padding: .5rem 1rem;
+      cursor: pointer;
+    }
+    label {
+      margin-top: 0.5rem;
+    }
+    input[type="checkbox"] {
+      accent-color: #7b2020;
+    }
+    .answer {
+      white-space: pre-wrap;
+      margin-top: 1rem;
+      padding: .8rem;
+      border: 1px solid #8884;
+      border-radius: 6px;
+    }
+    .answer > * {
+      margin-block-start: 0;
+      margin-block-end: 0;
+    }
+    details {
+      border: 1px solid #8884;
+      padding: .4rem .8rem;
+      border-radius: 6px;
+      margin-top: .5rem;
+    }
+    details > summary {
+      cursor: pointer;
+      font-weight: bold;
+    }
+    .rag {
+      font-weight: bold;
+    }
+    .rag[used="yes"] {
+      color: #1f471f;
+    }
+    .rag[used="no"] {
+      color: #511515;
+    }
+    .source {
+      font-size: .85rem;
+      color: #3f3f3f;
+      border-left: 3px solid #8884;
+      padding-left: .6rem;
+      margin: .4rem 0;
+    }
+    footer {
+      background-color: #dbc19a;
+      border: 2px solid #7b2020;
+      padding: 1rem;
+      margin-top: 2rem;
+      font-size: 0.75rem;
+    }
+  </style>
+  <link href="https://fonts.cdnfonts.com/css/hywenhei" rel="stylesheet">
+  <link href="https://fonts.cdnfonts.com/css/noto-serif" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+  <div class="main">
+    <h1>Genshin Impact Lore Historian</h1>
+
+    <div id="in"></div>
+    <div id="options" class="span-div">
+      <button id="add">Add Question</button>
+      <button id="remove">Remove Question</button>
+      <label><input type="checkbox" id="multi" checked>Multi-Attempts?</label>
+    </div>
+    <button id="go">Ask Away!</button>
+    
+    <div id="out"></div>
+  </div>
+
+  <footer>
+    <p>Genshin Impact game materials © COGNOSPHERE. All rights reserved. Other properties belong to their respective owners.</p>
+    <p>Lore text adapted from the Timeline page of the Genshin Impact Wiki, licensed under <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>; excerpted and chunked for retrieval.</p>
+    <p>This is a non-commercial, educational fan project and is not affiliated with or endorsed by HoYoverse/COGNOSPHERE.</p>
+    <p>Built by Kelvin Qian based on code provided by the AI Engineering Bootcamp.</p>
+  </footer>
+
+  <script>
+    const inDiv = document.getElementById("in");
+    const addQuestion = () => {
+      const textarea = document.createElement("textarea");
+      textarea.name = "question";
+      textarea.rows = 1;
+      textarea.placeholder = "Ask a Genshin lore question...";
+      inDiv.appendChild(textarea);
+    }
+    const removeQuestion = () => {
+      if (inDiv.children.length > 1) {
+        const lastTextarea = inDiv.lastElementChild;
+        inDiv.removeChild(lastTextarea);
+      }
+    }
+    document.getElementById("add").addEventListener("click", addQuestion);
+    document.getElementById("remove").addEventListener("click", removeQuestion);
+    addQuestion(); // Initial textarea
+  </script>
+  
+  <script>
+    const out = document.getElementById("out");
+    document.getElementById("go").addEventListener("click", async () => {
+      
+      // Submit LLM query
+      
+      const questions = Array.from(document.querySelectorAll("textarea"))
+        .map(q => q.value.trim())
+        .filter(q => q);
+      if (questions.length === 0) {
+        out.innerHTML = "<h2>Please enter some questions to ask!</h2>";
+        return;
+      }
+
+      const isMulti = document.getElementById("multi").checked;
+      out.innerHTML = `<h2>Asking questions...</h2>`;
+      const allResponses = await Promise.all(
+        questions.map(async (question, index) => {
+          const numAttempts = isMulti ? 3 : 1;
+          const questionResponses = await Promise.all(
+            Array.from({ length: numAttempts }, async (_, i) => {
+              try {
+                const res = await fetch("/ask", {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ question, k: 3 }),
+                });
+                const response = await res.json();
+                if (!res.ok) {
+                  const err = response.catch(() => ({}));
+                  return { error: true, message: err.detail };
+                } else {
+                  return { ...response, error: false };
+                }
+              } catch (e) {
+                return { error: true, message: e.message };
+              }
+            })
+          );
+          return { question, responses: questionResponses };
+        })
+      );
+
+      // Parse and display LLM output
+
+      const ragSpan = (response) => {
+        return response.used_retrieval
+          ? "<span class='rag' used='yes'>YES</span>"
+          : "<span class='rag' used='no'>NO</span>";
+      }
+      const parsedAnswer = (response) => {
+        return marked.parse(response.answer).trim();
+      }
+      const sourceList = (response) => {
+        return response.sources
+          .map((s) => `<div class="source">[chunk ${s.chunk_id} · ${s.score.toFixed(3)}] ${s.preview}</div>`)
+          .join("");
+      }
+      const traceList = (response) => {
+        return response.trace
+          .map((t) => `<div class="source">[node: "${t.node}"] ${t.detail}</div>`)
+          .join("");
+      }
+
+      out.innerHTML = allResponses.map(({question, responses}) => {
+        const htmlTitle = `<h2>"${question}"</h2>`;
+        const html = responses.map((response, i) => {
+          const subHtmlTitle = isMulti ? `<h3>Attempt ${i + 1}</h3>` : "";
+          let subHtml;
+          if (response.error) {
+            subHtml = `<div><p>Error: ${response.error}</p><div>`
+          } else {
+            const answer = `<div class="answer">${parsedAnswer(response)}</div>`;
+            const rag = `<h5>RAG used: ${ragSpan(response)}</span></h5>`;
+            const sources = `<h5>Sources</h5>${sourceList(response)}`;
+            const trace = `<h5>Trace</h5>${traceList(response)}`;
+            const details = `<details><summary>Details</summary>${rag}${sources}${trace}</details>`;
+            subHtml = `${answer}${details}`;
+          }
+          return subHtmlTitle + subHtml;
+        }).join("")
+        return htmlTitle + html;
+      }).join("")
+    });
+  </script>
+</body>
+</html>
