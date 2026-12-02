@@ -24,6 +24,7 @@ MORE_ARGS_REQUIRED = "AT LEAST ONE ARGUMENT REQUIRED."
 # As Literal types, they show up as an `enum` in the tool schema the model sees.
 Era = Literal[
     "Old World",
+    "When the Doves Held Branches",
     "Unified Civilization",
     "War of Funerary Flame",
     "Interim Period",
