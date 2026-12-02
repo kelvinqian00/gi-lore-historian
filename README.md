@@ -1,9 +1,10 @@
 # Genshin Impact Lore Historian
 
-An AI agent that answers questions about the history of Teyvat, the world of Genshin Impact. It performs **agentic RAG** over a timeline of the game's lore, doing tool calls to retrieve chunks relating to the answer, then answering in the voice of an erudite historian.
+An AI agent that answers questions about the history of Teyvat, the world of Genshin Impact. It performs agentic RAG over a timeline of the game's lore, doing tool calls to retrieve chunks relating to the answer, then answering in the voice of an erudite historian.
 
-<!-- TODO: demo GIF of the frontend answering questions -->
-<!-- ![Demo](docs/demo.gif) -->
+## Demo
+
+![Demo](docs/recording.gif)
 
 ## Running it
 
@@ -25,19 +26,19 @@ The app can be toggled to disable the metadata tool with the `--no-metadata-tool
 
 ![Architecture diagram](docs/architecture.png)
 
+The top of the diagram shows the RAG pipeline, while the bottom of the diagram shows the ReAct loop.
+
 ### The corpus
 
 The corpus, `data/GenshinTimeline.txt`, is adapted from the [Timeline page](https://genshin-impact.fandom.com/wiki/Timeline) of the [Genshin Impact Wiki](https://genshin-impact.fandom.com/wiki/Genshin_Impact_Wiki). The timeline spans eleven eras that run from *Old World* through *Recent Past*. The nations are the seven nations plus Khaenri'ah, the Golden Apple Archipelago, and "Currently Unknown Regions of Teyvat".
 
-### The agent loop + tools
+## The model
 
-The agent is made up of a hand-built ReAct loop in LangGraph rather than a prebuilt agent:
+The agent uses `gpt-5.4-mini` as its OpenAI chat model and `text-embedding-3-small` as its RAG embedding model.
 
-```
-START ──► agent ──(tool calls?)──► tools ──► agent ... ──(no tool calls)──► END
-```
+### The tools
 
-The agent uses `gpt-5.4-mini` as its OpenAI LLM.
+There are two tools that the agent can call:
 
 | Tool | What it does | When it helps |
 | --- | --- | --- |
